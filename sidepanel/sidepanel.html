@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrandHarvest — Brand, Copy &amp; SEO Extractor</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#bhGrad)"/>
+            <path d="M7.5 14.5L10.5 11.2L13 13.7L16.5 9.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="8.5" r="1.4" fill="#fff"/>
+            <defs>
+              <linearGradient id="bhGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#6366F1"/>
+                <stop offset="1" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="site-meta">
+          <div class="brand-title">BrandHarvest</div>
+          <div id="siteUrlLabel" class="site-url" title="">Scanning active tab…</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnRescan" class="icon-btn" title="Rescan active tab">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+              <path d="M21 3v5h-5"/>
+            </svg>
+            <span>Rescan</span>
+          </button>
+          <button id="btnPopout" class="icon-btn icon-only" title="Open in full browser tab">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6"/>
+              <path d="M10 14L21 3"/>
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Bar -->
+      <nav class="tabs" role="tablist" aria-label="Extracted Artifacts">
+        <button class="tab active" data-tab="images" role="tab" aria-selected="true">
+          Images <span id="badgeImages" class="badge">0</span>
+        </button>
+        <button class="tab" data-tab="copy" role="tab" aria-selected="false">
+          Copy &amp; IA
+        </button>
+        <button class="tab" data-tab="seo" role="tab" aria-selected="false">
+          SEO <span id="badgeSeo" class="badge">0</span>
+        </button>
+        <button class="tab" data-tab="brand" role="tab" aria-selected="false">
+          Brand
+        </button>
+        <button class="tab" data-tab="export" role="tab" aria-selected="false">
+          AI Kit
+        </button>
+      </nav>
+    </header>
+
+    <!-- Status / Error Banner -->
+    <div id="statusBanner" class="banner hidden" role="status"></div>
+
+    <!-- Main Scrollable Workspace -->
+    <main class="workspace">
+      <!-- Loading State -->
+      <section id="loadingState" class="empty-state">
+        <div class="spinner"></div>
+        <p>Extracting creatives, copy, SEO metadata, schema, and design tokens…</p>
+      </section>
+
+      <!-- Error State -->
+      <section id="errorState" class="empty-state hidden">
+        <div class="error-icon">!</div>
+        <h2 id="errorTitle">Unable to scan this page</h2>
+        <p id="errorMessage"></p>
+        <button id="btnRetryScan" class="btn btn-primary">Try Scanning Again</button>
+      </section>
+
+      <!-- TAB 1: IMAGES -->
+      <section id="panel-images" class="tab-panel hidden">
+        <div class="toolbar-stack">
+          <div class="search-row">
+            <input id="imageSearch" type="search" class="input" placeholder="Filter by alt text, URL, or section…" />
+            <label class="toggle-chip" title="Hide tiny UI icons under 48px">
+              <input id="chkHideTiny" type="checkbox" checked />
+              <span>Hide &lt;48px</span>
+            </label>
+          </div>
+
+          <div class="filter-pills" id="imageFilterPills">
+            <button class="pill active" data-filter="all">All</button>
+            <button class="pill" data-filter="large">Photos / ≥300px</button>
+            <button class="pill" data-filter="logos">Logos &amp; SVGs</button>
+            <button class="pill" data-filter="bg">CSS BGs</button>
+            <button class="pill" data-filter="meta">Meta / OG</button>
+            <button class="pill" data-filter="selected">Selected Only</button>
+          </div>
+
+          <div class="selection-bar">
+            <span id="selectionSummary" class="selection-count">0 of 0 selected</span>
+            <div class="selection-actions">
+              <button id="btnSelectVisible" class="link-btn">Select visible</button>
+              <button id="btnSelectSmart" class="link-btn" title="Select detected logos, OG images, and large visuals">Smart pick</button>
+              <button id="btnInvertSelection" class="link-btn">Invert</button>
+              <button id="btnClearSelection" class="link-btn">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="imageGrid" class="image-grid"></div>
+      </section>
+
+      <!-- TAB 2: COPY & IA -->
+      <section id="panel-copy" class="tab-panel hidden">
+        <div id="copyStatsRow" class="stat-grid"></div>
+        <div id="copyContent"></div>
+      </section>
+
+      <!-- TAB 3: SEO & SCHEMA -->
+      <section id="panel-seo" class="tab-panel hidden">
+        <div id="seoContent"></div>
+      </section>
+
+      <!-- TAB 4: BRAND & DESIGN TOKENS -->
+      <section id="panel-brand" class="tab-panel hidden">
+        <div id="brandContent"></div>
+      </section>
+
+      <!-- TAB 5: AI EXPORT KIT -->
+      <section id="panel-export" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header">
+            <h3>Include in AI Brief &amp; Export Kit</h3>
+            <span id="briefTokenCount" class="chip">0 tokens</span>
+          </div>
+          <div class="checkbox-grid" id="exportToggles">
+            <label class="check-item"><input type="checkbox" data-opt="seo" checked /> SEO &amp; Health Audit</label>
+            <label class="check-item"><input type="checkbox" data-opt="design" checked /> Brand Colors &amp; Fonts</label>
+            <label class="check-item"><input type="checkbox" data-opt="copy" checked /> Structured Page Copy</label>
+            <label class="check-item"><input type="checkbox" data-opt="architecture" checked /> Nav, CTAs, Forms &amp; NAP</label>
+            <label class="check-item"><input type="checkbox" data-opt="schema" checked /> Schema Markup (JSON-LD)</label>
+            <label class="check-item"><input type="checkbox" data-opt="assets" checked /> Selected Images Manifest</label>
+          </div>
+          <div class="export-buttons-grid">
+            <button id="btnExportZipFull" class="btn btn-primary">Download Full AI Kit (.zip)</button>
+            <button id="btnExportZipImages" class="btn btn-secondary">Download Selected Images (.zip)</button>
+            <button id="btnExportMd" class="btn btn-secondary">Download AI-BRIEF.md</button>
+            <button id="btnExportJson" class="btn btn-secondary">Download site-audit.json</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>AI-BRIEF.md Preview</h3>
+            <button id="btnCopyBriefPreview" class="mini-btn">Copy Markdown</button>
+          </div>
+          <textarea id="briefPreview" class="code-preview" readonly spellcheck="false"></textarea>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="footer-bar">
+      <div class="footer-info">
+        <strong id="footerSelectedCount">0 selected</strong>
+        <span id="footerProgress" class="footer-progress">Ready to export</span>
+      </div>
+      <div class="footer-actions">
+        <button id="btnCopyBrief" class="btn btn-secondary">Copy AI Brief</button>
+        <button id="btnDownloadKit" class="btn btn-primary">Save Kit (.zip)</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
